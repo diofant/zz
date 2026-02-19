@@ -306,14 +306,7 @@ zz_resize(zz_size_t size, zz_t *u)
 
     u->digits = realloc(u->digits, (size_t)alloc * ZZ_DIGIT_T_BYTES);
     if (u->digits) {
-#ifdef __GNUC__
-#  pragma GCC diagnostic push
-#  pragma GCC diagnostic ignored "-Wconversion"
-#endif
         SETALLOC(alloc, u);
-#if defined(__GNUC__)
-#  pragma GCC diagnostic pop
-#endif
         u->size = alloc;
         return ZZ_OK;
     }
