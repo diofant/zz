@@ -9,7 +9,8 @@ on:
       - zz-0.8.x
   pull_request:
   workflow_dispatch:
-
+  schedule:
+    - cron: '0 0 * * 2'
 jobs:
   tests:
     strategy:
