@@ -77,31 +77,31 @@ zz_testclear(void)
 _Thread_local size_t total_size = 0;
 _Thread_local size_t max_size = 0;
 
-void *
-my_malloc(size_t size)
-{
-    if (total_size + size > max_size) {
-        return NULL;
-    }
+/* Align the header to max_align_t to prevent unaligned memory access. */
+typedef struct {
+    union {
+        size_t size;
+        max_align_t align;
+    };
+} alloc_header;
 
-    void *ptr = malloc(size);
+void *
+my_realloc(void *ptr, size_t new_size)
+{
+    alloc_header *header = NULL;
+    size_t old_size = 0;
 
     if (ptr) {
-        total_size += size;
+        header = ((alloc_header *)ptr) - 1;
+        old_size = header->size;
     }
-    return ptr;
-}
-
-void *
-my_realloc(void *ptr, size_t old_size, size_t new_size)
-{
     if (total_size + new_size - old_size > max_size) {
         return NULL;
     }
 
-    void *new_ptr = realloc(ptr, new_size);
+    alloc_header *new_header = realloc(header, sizeof(alloc_header) + new_size);
 
-    if (new_ptr) {
+    if (new_header) {
         if (old_size > new_size) {
             total_size -= old_size - new_size;
         }
@@ -109,13 +109,33 @@ my_realloc(void *ptr, size_t old_size, size_t new_size)
             total_size += new_size - old_size;
         }
     }
-    return new_ptr;
+    else {
+        return NULL;
+    }
+    new_header->size = new_size;
+    return new_header + 1;
+}
+
+void *
+my_malloc(size_t size)
+{
+    return my_realloc(NULL, size);
 }
 
 void
-my_free(void *ptr, size_t size)
+my_free(void *ptr)
 {
-    free(ptr);
+    if (!ptr) {
+        return;
+    }
+
+    alloc_header *header = ((alloc_header *)ptr) - 1;
+    size_t size = 0;
+
+    if (ptr) {
+        size = header->size;
+    }
+    free(header);
     total_size -= size;
 }
 

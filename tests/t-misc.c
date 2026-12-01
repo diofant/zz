@@ -829,7 +829,8 @@ check_exportimport_examples(void)
 void
 check_fac_outofmem(void)
 {
-    zz_set_memory_funcs(my_malloc, my_realloc, my_free);
+    zz_finish();
+    zz_setup(my_malloc, my_realloc, my_free);
     max_size = 16*1000*1000;
     if (total_size) {
         abort();
@@ -858,7 +859,8 @@ check_fac_outofmem(void)
         }
         total_size = 0;
     }
-    zz_set_memory_funcs(NULL, NULL, NULL);
+    zz_finish();
+    zz_setup(NULL, NULL, NULL);
 }
 
 void
@@ -877,7 +879,7 @@ check_sizeof(void)
 int main(void)
 {
     zz_testinit();
-    zz_setup();
+    zz_setup(NULL, NULL, NULL);
     if (strcmp(zz_get_version(), VERSION)) {
         abort();
     }

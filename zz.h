@@ -43,7 +43,9 @@ typedef enum {
     ZZ_BUF = -3,
 } zz_err;
 
-zz_err zz_setup(void);
+zz_err zz_setup(void *(*malloc) (size_t),
+                void *(*realloc) (void *, size_t),
+                void (*free) (void *));
 void zz_finish(void);
 
 zz_err zz_init(zz_t *u);

@@ -132,9 +132,11 @@ workspace allocation.
 @cindex Library setup functions
 @cindex Library setup
 
-@deftypefun zz_err zz_setup (void)
-Initialize the library.  Must be called before all other its functions.
-Return @code{ZZ_MEM} on failure.
+@deftypefun zz_err zz_setup (@* void *(*@var{malloc_func_ptr}) (size_t), @* void *(*@var{realloc_func_ptr}) (void *, size_t), @* void (*@var{free_func_ptr}) (void *))
+
+Initialize the library.  Optionally replace default memory allocation
+functions with custom, if any argument is not @code{NULL}.  Must be
+called before all other its functions.  Return @code{ZZ_MEM} on failure.
 @end deftypefun
 
 @deftypefun void zz_finish (void)
