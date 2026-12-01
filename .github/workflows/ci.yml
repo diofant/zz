@@ -2,9 +2,12 @@ name: Run CI tests
 
 on:
   push:
-    branches: [ "master" ]
+    branches:
+      - master
+      - zz-0.6.x
+      - zz-0.7.x
+      - zz-0.8.x
   pull_request:
-    branches: [ "master" ]
   workflow_dispatch:
 
 jobs:
