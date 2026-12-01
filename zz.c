@@ -60,8 +60,8 @@ static struct {
     void *(*default_reallocate_func)(void *, size_t, size_t);
     void (*default_free_func)(void *, size_t);
     void *(*malloc)(size_t);
-    void *(*realloc)(void *, size_t, size_t);
-    void (*free)(void *, size_t);
+    void *(*realloc)(void *, size_t);
+    void (*free)(void *);
 } zz_state;
 
 #define TRACKER_SIZE_INCR 64
@@ -74,18 +74,18 @@ _Thread_local struct {
 /* Thin wrappers over system allocation routines to
    support GMP's argument convention. */
 
-#define zz_malloc malloc
+#define zz_malloc zz_state.malloc
 
 static void *
 zz_realloc(void *ptr, size_t old_size, size_t new_size)
 {
-    return realloc(ptr, new_size);
+    return zz_state.realloc(ptr, new_size);
 }
 
 static void
 zz_free(void *ptr, size_t size)
 {
-    free(ptr);
+    zz_state.free(ptr);
 }
 
 /* Following functions are used to handle all *temporary* allocations in the
@@ -161,9 +161,9 @@ zz_reallocate_function(void *ptr, size_t old_size, size_t new_size)
         size_t old_alloc = zz_tracker.alloc;
 
         zz_tracker.alloc += TRACKER_SIZE_INCR;
-        zz_tracker.ptrs = zz_state.realloc(zz_tracker.ptrs,
-                                           old_alloc * sizeof(void *),
-                                           zz_tracker.alloc * sizeof(void *));
+        zz_tracker.ptrs = zz_realloc(zz_tracker.ptrs,
+                                     old_alloc * sizeof(void *),
+                                     zz_tracker.alloc * sizeof(void *));
         if (!zz_tracker.ptrs) {
             /* LCOV_EXCL_START */
             zz_tracker.alloc = old_alloc;
@@ -173,7 +173,7 @@ zz_reallocate_function(void *ptr, size_t old_size, size_t new_size)
         }
     }
     if (!ptr) {
-        void *ret = zz_state.malloc(new_size);
+        void *ret = zz_malloc(new_size);
 
         if (!ret) {
             goto err;
@@ -191,7 +191,7 @@ zz_reallocate_function(void *ptr, size_t old_size, size_t new_size)
         }
     }
 
-    void *ret = zz_state.realloc(ptr, old_size, new_size);
+    void *ret = zz_realloc(ptr, old_size, new_size);
 
     if (!ret) {
         goto err; /* LCOV_EXCL_LINE */
@@ -201,12 +201,12 @@ zz_reallocate_function(void *ptr, size_t old_size, size_t new_size)
 err:
     i = zz_tracker.size - 1;
     while (zz_tracker.size > 0) {
-        zz_state.free(zz_tracker.ptrs[i], 0);
+        zz_free(zz_tracker.ptrs[i], 0);
         zz_tracker.ptrs[i] = NULL;
         zz_tracker.size--;
         i--;
     }
-    zz_state.free(zz_tracker.ptrs, zz_tracker.alloc * sizeof(void *));
+    zz_free(zz_tracker.ptrs, zz_tracker.alloc * sizeof(void *));
     zz_tracker.alloc = 0;
     zz_tracker.ptrs = NULL;
     longjmp(zz_env, 1);
@@ -227,7 +227,7 @@ zz_free_function(void *ptr, size_t size)
             break;
         }
     }
-    zz_state.free(ptr, size);
+    zz_free(ptr, size);
 
     size_t i = zz_tracker.size - 1;
 
@@ -238,13 +238,17 @@ zz_free_function(void *ptr, size_t size)
         zz_tracker.size--;
         i--;
     }
-    zz_state.free(zz_tracker.ptrs, zz_tracker.alloc * sizeof(void *));
+    zz_free(zz_tracker.ptrs, zz_tracker.alloc * sizeof(void *));
     zz_tracker.alloc = 0;
     zz_tracker.ptrs = NULL;
 }
 
+#include <stdio.h>
+
 zz_err
-zz_setup(void)
+zz_setup(void *(*malloc_ptr) (size_t),
+         void *(*realloc_ptr) (void *, size_t),
+         void (*free_ptr) (void *))
 {
     mp_get_memory_functions(&zz_state.default_allocate_func,
                             &zz_state.default_reallocate_func,
@@ -252,29 +256,10 @@ zz_setup(void)
     mp_set_memory_functions(zz_allocate_function,
                             zz_reallocate_function,
                             zz_free_function);
-    zz_state.malloc = &zz_malloc;
-    zz_state.realloc = &zz_realloc;
-    zz_state.free = &zz_free;
+    zz_state.malloc = malloc_ptr ? malloc_ptr : malloc;
+    zz_state.realloc = realloc_ptr ? realloc_ptr : realloc;
+    zz_state.free = free_ptr ? free_ptr : free;
     return ZZ_OK;
-}
-
-void
-zz_set_memory_funcs(void *(*malloc) (size_t),
-                    void *(*realloc) (void *, size_t, size_t),
-                    void (*free) (void *, size_t))
-{
-    if (!malloc) {
-        malloc = zz_malloc;
-    }
-    if (!realloc) {
-        realloc = zz_realloc;
-    }
-    if (!free) {
-        free = zz_free;
-    }
-    zz_state.malloc = malloc;
-    zz_state.realloc = realloc;
-    zz_state.free = free;
 }
 
 size_t
@@ -289,9 +274,9 @@ zz_finish(void)
     mp_set_memory_functions(zz_state.default_allocate_func,
                             zz_state.default_reallocate_func,
                             zz_state.default_free_func);
-    zz_state.malloc = &zz_malloc;
-    zz_state.realloc = &zz_realloc;
-    zz_state.free = &zz_free;
+    zz_state.malloc = malloc;
+    zz_state.realloc = realloc;
+    zz_state.free = free;
 }
 
 zz_err

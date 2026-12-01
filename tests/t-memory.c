@@ -113,7 +113,7 @@ main(void)
 #endif
 #if defined(HAVE_SYS_RESOURCE_H) && defined(CAN_SET_RLIMIT_AS)
     srand((unsigned int)time(NULL));
-    zz_setup();
+    zz_setup(NULL, NULL, NULL);
 
     struct rlimit new, old;
 

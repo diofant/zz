@@ -147,7 +147,7 @@ int main(void)
 {
     srand((unsigned int)time(NULL));
     zz_testinit();
-    zz_setup();
+    zz_setup(NULL, NULL, NULL);
     check_str_roundtrip();
     check_str_examples();
     zz_finish();

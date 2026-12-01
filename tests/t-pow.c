@@ -301,7 +301,7 @@ int main(void)
 {
     srand((unsigned int)time(NULL));
     zz_testinit();
-    zz_setup();
+    zz_setup(NULL, NULL, NULL);
     check_powm_bulk();
     check_powm_examples();
     check_pow_bulk();

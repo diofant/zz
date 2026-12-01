@@ -557,7 +557,8 @@ check_shift_examples(void)
 void
 check_square_outofmem(void)
 {
-    zz_set_memory_funcs(my_malloc, my_realloc, my_free);
+    zz_finish();
+    zz_setup(my_malloc, my_realloc, my_free);
     max_size = 8*1000*1000;
     if (total_size) {
         abort();
@@ -585,14 +586,16 @@ check_square_outofmem(void)
         }
         total_size = 0;
     }
-    zz_set_memory_funcs(NULL, NULL, NULL);
+    zz_finish();
+    zz_setup(NULL, NULL, NULL);
 }
 
 #if HAVE_PTHREAD_H
 void
 check_square_outofmem_pthread(void)
 {
-    zz_set_memory_funcs(my_malloc, my_realloc, my_free);
+    zz_finish();
+    zz_setup(my_malloc, my_realloc, my_free);
     max_size = 8*1000*1000;
 
     size_t nthreads = 7;
@@ -613,7 +616,8 @@ check_square_outofmem_pthread(void)
     }
     free(d);
     free(tid);
-    zz_set_memory_funcs(NULL, NULL, NULL);
+    zz_finish();
+    zz_setup(NULL, NULL, NULL);
 }
 #endif /* HAVE_PTHREAD_H */
 
@@ -622,7 +626,7 @@ main(void)
 {
     srand((unsigned int)time(NULL));
     zz_testinit();
-    zz_setup();
+    zz_setup(NULL, NULL, NULL);
     check_add_bulk();
     check_sub_bulk();
     check_mul_bulk();
