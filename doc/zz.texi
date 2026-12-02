@@ -326,16 +326,19 @@ Return @code{ZZ_MEM} or @code{ZZ_BUF} on failure.
 @end deftypefun
 
 @deftypefun zz_err zz_and (const zz_t *@var{u}, const zz_t *@var{v}, zz_t *@var{w})
+@deftypefunx zz_err zz_and_i64 (const zz_t *@var{u}, int64_t @var{v}, zz_t *@var{w})
 Set @var{w} to @var{u} bitwise-and @var{v}.
 Return @code{ZZ_MEM} or @code{ZZ_BUF} on failure.
 @end deftypefun
 
 @deftypefun zz_err zz_or (const zz_t *@var{u}, const zz_t *@var{v}, zz_t *@var{w})
+@deftypefunx zz_err zz_or_i64 (const zz_t *@var{u}, int64_t @var{v}, zz_t *@var{w})
 Set @var{w} to @var{u} bitwise-or @var{v}.
 Return @code{ZZ_MEM} or @code{ZZ_BUF} on failure.
 @end deftypefun
 
 @deftypefun zz_err zz_xor (const zz_t *@var{u}, const zz_t *@var{v}, zz_t *@var{w})
+@deftypefunx zz_err zz_xor_i64 (const zz_t *@var{u}, int64_t @var{v}, zz_t *@var{w})
 Set @var{w} to @var{u} bitwise exclusive-or @var{v}.
 Return @code{ZZ_MEM} or @code{ZZ_BUF} on failure.
 @end deftypefun
