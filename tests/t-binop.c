@@ -251,9 +251,9 @@ TEST_MIXBINOP(mul, 512, true)
 TEST_MIXBINOP(fdiv_q, 512, true)
 TEST_MIXBINOP(fdiv_r, 512, true)
 
-TEST_BINOP(and, 512, true)
-TEST_BINOP(ior, 512, true)
-TEST_BINOP(xor, 512, true)
+TEST_MIXBINOP(and, 512, true)
+TEST_MIXBINOP(ior, 512, true)
+TEST_MIXBINOP(xor, 512, true)
 
 TEST_BINOP(gcd, 512, true)
 TEST_BINOP(lcm, 512, true)
