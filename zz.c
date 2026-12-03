@@ -896,6 +896,126 @@ zz_get_double(const zz_t *u, double *d)
     return ZZ_OK;
 }
 
+/* XXX: Assume little-endian machines. */
+static const zz_layout bytes_layout = {8, 1, -1, -1};
+
+#define SIGN_EXT(x) (-(zz_digit_t)((int64_t)(x) < 0))
+
+zz_err
+zz_get_bytes(const zz_t *u, size_t len, bool is_signed, unsigned char **buf)
+{
+    zz_t tmp;
+    bool is_negative = zz_isneg(u);
+
+    if (is_signed && len%8 == 0 && (size_t)u->size + 1 == len/8) {
+        mpn_copyi((zz_digit_t *)*buf, u->digits, u->size);
+        memset((zz_digit_t *)*buf + u->size, 0, len - 8*(size_t)u->size);
+        if (is_negative) {
+            mpn_neg((zz_digit_t *)*buf, (zz_digit_t *)*buf,
+                    (mp_size_t)u->size + 1);
+        }
+        return ZZ_OK;
+    }
+    if (zz_init(&tmp)) {
+        return ZZ_MEM; /* LCOV_EXCL_LINE */
+    }
+    if (is_negative) {
+        if (!is_signed) {
+            return ZZ_BUF;
+        }
+        if (zz_set_i32(1, &tmp) || zz_mul_2exp(&tmp, 8*len, &tmp)
+            || zz_add(&tmp, u, &tmp))
+        {
+            /* LCOV_EXCL_START */
+            zz_clear(&tmp);
+            return ZZ_MEM;
+            /* LCOV_EXCL_STOP */
+        }
+        u = &tmp;
+    }
+
+    size_t nbits = zz_bitlen(u);
+
+    if (zz_isneg(u) || nbits > 8*len
+        || (is_signed && ((!nbits && is_negative)
+        || (nbits && (nbits == 8 * len ? !is_negative : is_negative)))))
+    {
+        zz_clear(&tmp);
+        return ZZ_BUF;
+    }
+
+    size_t gap = len - (nbits + ZZ_DIGIT_T_BITS/8 - 1)/(ZZ_DIGIT_T_BITS/8);
+
+    (void)zz_export(u, bytes_layout, len - gap, *buf);
+    memset(*buf + (len - gap), is_negative ? 0xFF : 0, gap);
+    zz_clear(&tmp);
+    return ZZ_OK;
+}
+
+zz_err
+zz_set_bytes(const unsigned char *buf, size_t len, bool is_signed, zz_t *u)
+{
+    if (!len) {
+        return zz_set_i32(0, u);
+    }
+    if (is_signed && len % 8 == 0) {
+        len /= 8; /* now in digits */
+
+        const zz_layout *native_layout = zz_get_layout();
+        zz_err ret = zz_import(len, buf, *native_layout, u);
+
+        if (ret) {
+            return ret; /* LCOV_EXCL_LINE */
+        }
+
+        zz_size_t n = u->size;
+        zz_digit_t csign = SIGN_EXT(((zz_digit_t *)buf)[len - 1]);
+
+        while (n > 0 && u->digits[n - 1] == csign) {
+            n--;
+        }
+        u->size = n;
+        if (csign != 0) {
+            if (u->size) {
+                if (!mpn_neg(u->digits, u->digits, u->size)) {
+                    u->digits[n] = 1;
+                    u->size++;
+                }
+            }
+            else {
+                u->size = 1;
+                u->digits[0] = 1;
+            }
+            u->negative = true;
+        }
+        return ZZ_OK;
+    }
+
+    zz_err ret = zz_import(len, buf, bytes_layout, u);
+
+    if (ret) {
+        return ret; /* LCOV_EXCL_LINE */
+    }
+    (void)zz_abs(u, u);
+    if (is_signed && zz_bitlen(u) == 8*(size_t)len) {
+        zz_t tmp;
+
+        /* we assume, that bytes were created by zz_get_bytes(),
+           else there could be overflow in zz_mul_2exp() */
+        if (zz_init(&tmp) || zz_set_i32(1, &tmp)
+            || zz_mul_2exp(&tmp, 8*len, &tmp)
+            || zz_sub(&tmp, u, u) || zz_neg(u, u))
+        {
+            /* LCOV_EXCL_START */
+            zz_clear(&tmp);
+            return ZZ_MEM;
+            /* LCOV_EXCL_STOP */
+        }
+        zz_clear(&tmp);
+    }
+    return ZZ_OK;
+}
+
 zz_bitcnt_t
 zz_bitlen(const zz_t *u)
 {

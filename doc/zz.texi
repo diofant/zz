@@ -184,6 +184,12 @@ Digits can be preceded by '+' or '-' and be surrounded by whitespaces and have
 single underscores interspersed between.
 @end deftypefun
 
+@deftypefun zz_err zz_set_bytes (const unsigned char *@var{buf}, size_t @var{len}, bool @var{is_signed}, zz_t *@var{u})
+Set @var{u} from bytes array in @var{buf} (little endian) of size @var{len},
+interpreted as an integer in twos complement representation, being negative if
+@var{is_signed} is @code{true}.
+@end deftypefun
+
 @node Converting Integers, Arithmetics on Integers, Assigning Integers, Functions
 @section Conversion
 @cindex Integer conversion functions
@@ -209,6 +215,12 @@ Convert @var{u} to null-terminated string @var{str} of digits in the given
 @var{base}, which may vary from 2 to 36.  The @var{str} has to have enough
 space, which can be estimated by @code{zz_sizeinbase(@var{u}, base)}.  Return
 @code{ZZ_MEM} or @code{ZZ_VAL} on failure.
+@end deftypefun
+
+@deftypefun zz_err zz_get_bytes (const zz_t *@var{u}, size_t @var{len}, bool @var{is_signed}, unsigned char **@var{buf})
+Convert @var{u} to array of bytes @var{buf} (little endian) of size @var{len},
+using twos complement representation if @var{is_signed} is @code{true}.  The
+@var{buf} has to have enough space.
 @end deftypefun
 
 @node Arithmetics on Integers, Exponentiation, Converting Integers, Functions
