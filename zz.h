@@ -68,6 +68,8 @@ zz_err zz_set_double(double u, zz_t *v);
              double: zz_set_double)(U, V)
 
 zz_err zz_set_str(const char *str, int base, zz_t *u);
+zz_err zz_set_bytes(const unsigned char *buf, size_t length, bool is_signed,
+                    zz_t *u);
 
 zz_err zz_get_i32(const zz_t *u, int32_t *v);
 zz_err zz_get_i64(const zz_t *u, int64_t *v);
@@ -85,6 +87,8 @@ zz_err zz_get_double(const zz_t *u, double *d);
                                double *: zz_get_double))(U, V)
 
 zz_err zz_get_str(const zz_t *u, int base, char *str);
+zz_err zz_get_bytes(const zz_t *u, size_t length, bool is_signed,
+                    unsigned char **buf);
 
 zz_err zz_add(const zz_t *u, const zz_t *v, zz_t *w);
 zz_err zz_add_i64(const zz_t *u, int64_t v, zz_t *w);
