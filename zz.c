@@ -246,8 +246,6 @@ zz_free_function(void *ptr, size_t size)
     zz_tracker.ptrs = NULL;
 }
 
-#include <stdio.h>
-
 zz_err
 zz_setup(void *(*malloc_ptr) (size_t),
          void *(*realloc_ptr) (void *, size_t),
@@ -978,12 +976,16 @@ zz_set_bytes(const unsigned char *buf, size_t len, bool is_signed, zz_t *u)
         if (csign != 0) {
             if (u->size) {
                 if (!mpn_neg(u->digits, u->digits, u->size)) {
+                    if (zz_resize(n + 1, u)) {
+                        return ZZ_MEM; /* LCOV_EXCL_LINE */
+                    }
                     u->digits[n] = 1;
-                    u->size++;
                 }
             }
             else {
-                u->size = 1;
+                if (zz_resize(1, u)) {
+                    return ZZ_MEM; /* LCOV_EXCL_LINE */
+                }
                 u->digits[0] = 1;
             }
             u->negative = true;
