@@ -907,10 +907,9 @@ zz_get_bytes(const zz_t *u, size_t len, bool is_signed, unsigned char **buf)
 
     if (is_signed && len%8 == 0 && (size_t)u->size + 1 == len/8) {
         mpn_copyi((zz_digit_t *)*buf, u->digits, u->size);
-        memset((zz_digit_t *)*buf + u->size, 0, len - 8*(size_t)u->size);
+        mpn_zero((zz_digit_t *)*buf + u->size, 1);
         if (is_negative) {
-            mpn_neg((zz_digit_t *)*buf, (zz_digit_t *)*buf,
-                    (mp_size_t)u->size + 1);
+            mpn_neg((zz_digit_t *)*buf, (zz_digit_t *)*buf, u->size + 1);
         }
         return ZZ_OK;
     }
@@ -969,6 +968,8 @@ zz_set_bytes(const unsigned char *buf, size_t len, bool is_signed, zz_t *u)
         zz_size_t n = u->size;
         zz_digit_t csign = SIGN_EXT(((zz_digit_t *)buf)[len - 1]);
 
+        len = (size_t)n;
+        assert(u->alloc > 0);
         while (n > 0 && u->digits[n - 1] == csign) {
             n--;
         }
@@ -976,17 +977,14 @@ zz_set_bytes(const unsigned char *buf, size_t len, bool is_signed, zz_t *u)
         if (csign != 0) {
             if (u->size) {
                 if (!mpn_neg(u->digits, u->digits, u->size)) {
-                    if (zz_resize(n + 1, u)) {
-                        return ZZ_MEM; /* LCOV_EXCL_LINE */
-                    }
+                    assert(len >= n + 1);
                     u->digits[n] = 1;
+                    u->size += 1;
                 }
             }
             else {
-                if (zz_resize(1, u)) {
-                    return ZZ_MEM; /* LCOV_EXCL_LINE */
-                }
                 u->digits[0] = 1;
+                u->size = 1;
             }
             u->negative = true;
         }
