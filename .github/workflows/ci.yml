@@ -69,6 +69,8 @@ jobs:
       - run: mkdir m4 && autoreconf -if
       - run: ./configure --enable-gcov --with-gmp=$(pwd)/.local/
       - run: make all check CFLAGS="-Wall -Wpedantic -Werror -Wconversion"
+      - run: cat tests/test-suite.log
+        if: ${{ failure() }}
       - run: |
           lcov --capture --no-recursion --directory .libs \
                --output-file coverage.info
@@ -83,6 +85,8 @@ jobs:
           retention-days: 1
       - run: make distcheck DISTCHECK_CONFIGURE_FLAGS="--with-gmp=$(pwd)/.local/"
         if: runner.os == 'Linux'
+      - run: cat tests/test-suite.log
+        if: ${{ failure() }}
   merge-coverage:
     runs-on: ubuntu-26.04
     needs:
