@@ -2,6 +2,11 @@ name: Publish on Github
 
 on:
   push:
+    branches:
+      - master
+      - zz-0.6.x
+      - zz-0.7.x
+      - zz-0.8.x
   workflow_dispatch:
 
 jobs:
