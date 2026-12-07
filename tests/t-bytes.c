@@ -20,7 +20,7 @@ check_bytes_roundtrip(void)
     for (size_t i = 0; i < nsamples; i++) {
         zz_t u, v;
 
-        if (zz_init(&u) || zz_random(bs, true, &u)) {
+        if (zz_init(&u) || zz_init(&v) || zz_random(bs, true, &u)) {
             abort();
         }
 
@@ -30,7 +30,7 @@ check_bytes_roundtrip(void)
         if (!buf || zz_get_bytes(&u, len, zz_isneg(&u), &buf)) {
             abort();
         }
-        if (zz_init(&v) || zz_set_bytes(buf, len, zz_isneg(&u), &v)) {
+        if (zz_set_bytes(buf, len, zz_isneg(&u), &v)) {
             abort();
         }
         free(buf);
@@ -42,7 +42,7 @@ check_bytes_roundtrip(void)
         if (!buf || zz_get_bytes(&u, len, zz_isneg(&u), &buf)) {
             abort();
         }
-        if (zz_init(&v) || zz_set_bytes(buf, len, zz_isneg(&u), &v)) {
+        if (zz_set_bytes(buf, len, zz_isneg(&u), &v)) {
             abort();
         }
         free(buf);
@@ -65,33 +65,49 @@ check_bytes_examples(void)
         abort();
     }
 
-    unsigned char *buf = malloc(1);
+    size_t len = 1;
+    unsigned char *buf = malloc(len);
 
     if (!buf || zz_set(1, &u) || zz_mul_2exp(&u, 64, &u) || zz_neg(&u, &u)
-        || zz_get_bytes(&u, 1, true, &buf) != ZZ_BUF)
+        || zz_get_bytes(&u, len, true, &buf) != ZZ_BUF)
     {
         abort();
     }
-    if (zz_get_bytes(&u, 1, false, &buf) != ZZ_BUF) {
+    if (zz_get_bytes(&u, len, false, &buf) != ZZ_BUF) {
         abort();
     }
     if (zz_set(1, &u) || zz_mul_2exp(&u, 64, &u)
-        || zz_get_bytes(&u, 1, true, &buf) != ZZ_BUF)
+        || zz_get_bytes(&u, len, true, &buf) != ZZ_BUF)
     {
         abort();
     }
     free(buf);
-    buf = malloc(8);
-    if (zz_set(-1, &u) || zz_get_bytes(&u, 8, true, &buf)
-        || zz_set_bytes(buf, 8, true, &v) || zz_cmp(&u, &v) != ZZ_EQ)
+    len = 8;
+    buf = malloc(len);
+    if (zz_set(-1, &u) || zz_get_bytes(&u, len, true, &buf)
+        || zz_set_bytes(buf, len, true, &v) || zz_cmp(&u, &v) != ZZ_EQ)
     {
         abort();
     }
     free(buf);
-    buf = malloc(16);
+    len = 16;
+    buf = malloc(len);
     if (zz_set(-1, &u) || zz_mul_2exp(&u, 64, &u)
-        || zz_get_bytes(&u, 16, true, &buf)
-        || zz_set_bytes(buf, 16, true, &v) || zz_cmp(&u, &v) != ZZ_EQ)
+        || zz_get_bytes(&u, len, true, &buf)
+        || zz_set_bytes(buf, len, true, &v) || zz_cmp(&u, &v) != ZZ_EQ)
+    {
+        abort();
+    }
+    free(buf);
+    if (zz_set_str("-627710173538668076383578942320"
+                   "7666416102355444464034512895", 10, &u))
+    {
+        abort();
+    }
+    len = (size_t)(u.size + 1)*8;
+    buf = malloc(len);
+    if (!buf || zz_get_bytes(&u, len, true, &buf)
+        || zz_set_bytes(buf, len, true, &v) || zz_cmp(&u, &v) != ZZ_EQ)
     {
         abort();
     }
@@ -102,7 +118,7 @@ check_bytes_examples(void)
 
 int main(void)
 {
-    zz_testinit();
+    srand((unsigned int)time(NULL));
     zz_testinit();
     zz_setup(NULL, NULL, NULL);
     check_bytes_roundtrip();
