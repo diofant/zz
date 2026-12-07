@@ -772,7 +772,10 @@ zz_set_str(const char *str, int base, zz_t *u)
         }
         p += 2;
         len -= 2;
-        if (len && p[0] == '_') {
+        if (!len) {
+            goto err;
+        }
+        if (p[0] == '_') {
             p++;
             len--;
         }
