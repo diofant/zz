@@ -14,7 +14,8 @@ jobs:
   tests:
     strategy:
       matrix:
-        os: [ubuntu-26.04, ubuntu-26.04-arm, macos-26-intel, macos-26]
+        # hold ubuntu-24.04-arm, see #74
+        os: [ubuntu-26.04, ubuntu-24.04-arm, macos-26-intel, macos-26]
         shell: [bash]
         msystem: [ucrt64]
         menv: [ucrt-x86_64]
