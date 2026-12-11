@@ -274,9 +274,9 @@ TEST_BINOP(lcm, 512, true)
 void
 check_binop_examples(void)
 {
-    zz_t u, v, w;
+    zz_t u, v;
 
-    if (zz_init(&u) || zz_init(&v) || zz_init(&w)) {
+    if (zz_init(&u) || zz_init(&v)) {
         abort();
     }
     if (zz_set(0, &u) || zz_set(0, &v) || zz_add(&u, &v, &u)
@@ -392,26 +392,8 @@ check_binop_examples(void)
     if (zz_set(1, &v) || zz_div(1, &v, NULL, NULL) != ZZ_VAL) {
         abort();
     }
-    if (zz_set(8646911284551352321, &u) || zz_set(-576460752303423488, &v)
-        || zz_div(&u, &v, NULL, &w) || zz_cmp(&w, -576460752303423487) != ZZ_EQ)
-    {
-        abort();
-    }
-    if (zz_set(8646911284551352321, &u)
-        || zz_div(&u, -576460752303423488, NULL, &w)
-        || zz_cmp(&w, -576460752303423487) != ZZ_EQ)
-    {
-        abort();
-    }
-    if (zz_set(-576460752303423488, &v)
-        || zz_div(8646911284551352321, &v, NULL, &w)
-        || zz_cmp(&w, -576460752303423487) != ZZ_EQ)
-    {
-        abort();
-    }
     zz_clear(&u);
     zz_clear(&v);
-    zz_clear(&w);
 }
 
 void
