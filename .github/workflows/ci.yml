@@ -18,7 +18,7 @@ jobs:
     strategy:
       matrix:
         # hold ubuntu-24.04-arm, see #74
-        os: [ubuntu-26.04, ubuntu-24.04-arm, macos-26-intel, macos-26]
+        os: [ubuntu-26.04, ubuntu-24.04-arm, macos-26]
         shell: [bash]
         msystem: [ucrt64]
         menv: [ucrt-x86_64]
@@ -43,7 +43,7 @@ jobs:
         if: ${{ startsWith(matrix.os, 'ubuntu') }}
       - run: brew install autoconf libtool
         if: matrix.os == 'macos-26'
-      - run: brew install --no-upgrade automake autoconf-archive lcov texinfo
+      - run: brew install automake autoconf-archive lcov texinfo
         if: ${{ startsWith(matrix.os, 'macos') }}
       - uses: msys2/setup-msys2@v2.34.0
         name: Setup msys2
