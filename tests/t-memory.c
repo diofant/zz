@@ -127,8 +127,12 @@ main(void)
         perror("setrlimit");
         return 1;
     }
+    printf("test square_outofmem():\n");
+    fflush(stdout);
     check_square_outofmem();
 #  if HAVE_PTHREAD_H
+    printf("test square_outofmem_pthread():\n");
+    fflush(stdout);
     check_square_outofmem_pthread();
 #  endif
     /* to trigger crash for GMP builds with alloca() enabled */
@@ -142,6 +146,8 @@ main(void)
         perror("setrlimit");
         return 1;
     }
+    printf("test fac_outofmem():\n");
+    fflush(stdout);
     check_fac_outofmem();
     zz_finish();
     return 0;
