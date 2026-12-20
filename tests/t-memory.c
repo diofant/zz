@@ -122,15 +122,21 @@ main(void)
         return 1;
     }
     new.rlim_max = old.rlim_max;
+    new.rlim_cur = 64*1000*1000;
+    if (setrlimit(RLIMIT_AS, &new)) {
+        perror("setrlimit");
+        return 1;
+    }
+#  if HAVE_PTHREAD_H
+    check_square_outofmem_pthread();
+#  endif
+    new.rlim_max = old.rlim_max;
     new.rlim_cur = 32*1000*1000;
     if (setrlimit(RLIMIT_AS, &new)) {
         perror("setrlimit");
         return 1;
     }
     check_square_outofmem();
-#  if HAVE_PTHREAD_H
-    check_square_outofmem_pthread();
-#  endif
     /* to trigger crash for GMP builds with alloca() enabled */
     if (getrlimit(RLIMIT_STACK, &old)) {
         perror("getrlimit");
