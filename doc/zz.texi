@@ -187,7 +187,8 @@ single underscores interspersed between.
 @deftypefun zz_err zz_set_bytes (const unsigned char *@var{buf}, size_t @var{len}, bool @var{is_signed}, zz_t *@var{u})
 Set @var{u} from bytes array in @var{buf} (little endian) of size @var{len},
 interpreted as an integer in twos complement representation, being negative if
-@var{is_signed} is @code{true}.
+@var{is_signed} is @code{true}.  Return @code{ZZ_MEM} or @code{ZZ_BUF} on
+failure.
 @end deftypefun
 
 @node Converting Integers, Arithmetics on Integers, Assigning Integers, Functions
@@ -220,7 +221,8 @@ space, which can be estimated by @code{zz_sizeinbase(@var{u}, base)}.  Return
 @deftypefun zz_err zz_get_bytes (const zz_t *@var{u}, size_t @var{len}, bool @var{is_signed}, unsigned char **@var{buf})
 Convert @var{u} to array of bytes @var{buf} (little endian) of size @var{len},
 using twos complement representation if @var{is_signed} is @code{true}.  The
-@var{buf} has to have enough space.
+@var{buf} has to have enough space.  Return @code{ZZ_MEM} or @code{ZZ_BUF} on
+failure.
 @end deftypefun
 
 @node Arithmetics on Integers, Exponentiation, Converting Integers, Functions

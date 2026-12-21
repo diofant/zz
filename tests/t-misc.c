@@ -812,8 +812,8 @@ check_exportimport_examples(void)
     zz_t v;
 
     if (zz_init(&v) || zz_set(0, &u) || zz_set(123, &v)
-        || zz_export(&u, bytes_layout, 1, buf)
-        || zz_import(1, buf, bytes_layout, &v) || zz_cmp(&u, &v) != ZZ_EQ)
+        || zz_export(&u, bytes_layout, 0, buf)
+        || zz_import(0, buf, bytes_layout, &v) || zz_cmp(&u, &v) != ZZ_EQ)
     {
         abort();
     }

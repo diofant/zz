@@ -898,7 +898,6 @@ zz_get_double(const zz_t *u, double *d)
 }
 
 /* XXX: Assume little-endian machines. */
-static const zz_layout bytes_layout = {8, 1, -1, -1};
 
 #define SIGN_EXT(x) (-(zz_digit_t)((int64_t)(x) < 0))
 
@@ -946,7 +945,12 @@ zz_get_bytes(const zz_t *u, size_t len, bool is_signed, unsigned char **buf)
 
     size_t gap = len - (nbits + ZZ_DIGIT_T_BITS/8 - 1)/(ZZ_DIGIT_T_BITS/8);
 
-    (void)zz_export(u, bytes_layout, len - gap, *buf);
+    if (u->size) {
+        memcpy(*buf, u->digits, MIN(8*(size_t)u->size, len));
+    }
+    else {
+        memset(*buf, 0, 1);
+    }
     memset(*buf + (len - gap), is_negative ? 0xFF : 0, gap);
     zz_clear(&tmp);
     return ZZ_OK;
@@ -960,13 +964,13 @@ zz_set_bytes(const unsigned char *buf, size_t len, bool is_signed, zz_t *u)
     }
     if (is_signed && len % 8 == 0) {
         len /= 8; /* now in digits */
-
-        const zz_layout *native_layout = zz_get_layout();
-        zz_err ret = zz_import(len, buf, *native_layout, u);
-
-        if (ret) {
-            return ret; /* LCOV_EXCL_LINE */
+        if (len > ZZ_DIGITS_MAX) {
+            return ZZ_BUF; /* LCOV_EXCL_LINE */
         }
+        if (zz_resize((zz_size_t)len, u)) {
+            return ZZ_MEM; /* LCOV_EXCL_LINE */
+        }
+        mpn_copyi(u->digits, (zz_digit_t *)buf, (zz_size_t)len);
 
         zz_size_t n = u->size;
         zz_digit_t csign = SIGN_EXT(((zz_digit_t *)buf)[len - 1]);
@@ -978,27 +982,37 @@ zz_set_bytes(const unsigned char *buf, size_t len, bool is_signed, zz_t *u)
         }
         u->size = n;
         if (csign != 0) {
+            u->negative = true;
             if (u->size) {
-                if (!mpn_neg(u->digits, u->digits, u->size)) {
-                    assert(len >= n + 1);
-                    u->digits[n] = 1;
-                    u->size += 1;
+                if (mpn_neg(u->digits, u->digits, u->size)) {
+                    return ZZ_OK;
                 }
             }
-            else {
-                u->digits[0] = 1;
-                u->size = 1;
-            }
-            u->negative = true;
+            assert(len >= n + 1);
+            u->digits[n] = 1;
+            u->size += 1;
         }
         return ZZ_OK;
     }
 
-    zz_err ret = zz_import(len, buf, bytes_layout, u);
+    size_t size = (8*len + (ZZ_DIGIT_T_BITS - 1))/ZZ_DIGIT_T_BITS;
 
-    if (ret) {
-        return ret; /* LCOV_EXCL_LINE */
+    if (len > SIZE_MAX/8 || size > ZZ_DIGITS_MAX) {
+        return ZZ_BUF; /* LCOV_EXCL_LINE */
     }
+    if (zz_resize((zz_size_t)size, u)) {
+        return ZZ_MEM; /* LCOV_EXCL_LINE */
+    }
+    u->size = (zz_size_t)len/8;
+    if (u->size) {
+        mpn_copyi(u->digits, (zz_digit_t *)buf, u->size);
+    }
+    if (len > 8*u->size) {
+        u->digits[u->size] = 0;
+        memcpy(u->digits + u->size, buf + 8*u->size, len - 8*(size_t)u->size);
+        u->size++;
+    }
+    zz_normalize(u);
     (void)zz_abs(u, u);
     if (is_signed && zz_bitlen(u) == 8*(size_t)len) {
         zz_t tmp;
@@ -1098,14 +1112,6 @@ zz_import(size_t len, const void *digits, zz_layout layout, zz_t *u)
     if (zz_resize((zz_size_t)size, u)) {
         return ZZ_MEM; /* LCOV_EXCL_LINE */
     }
-    if (layout.digit_size == 1 && layout.bits_per_digit == 8
-        && layout.digits_order == 1 && !layout.digit_endianness)
-    {
-        u->size = (zz_size_t)mpn_set_str(u->digits, digits, len, 256);
-        zz_normalize(u);
-        return ZZ_OK;
-    }
-
     assert(layout.digit_size*8 >= layout.bits_per_digit);
     mpn_import(u->digits, (mp_size_t *)&u->size, len, layout.digits_order,
                layout.digit_size, layout.digit_endianness,
@@ -1122,18 +1128,6 @@ zz_export(const zz_t *u, zz_layout layout, size_t len, void *digits)
     {
         return ZZ_BUF;
     }
-    if (layout.digit_size == 1 && layout.bits_per_digit == 8
-        && layout.digits_order == 1 && !layout.digit_endianness)
-    {
-        if (!u->size) {
-            memset(digits, 0, 1);
-        }
-        else {
-            mpn_get_str(digits, 256, u->digits, u->size);
-        }
-        return ZZ_OK;
-    }
-
     assert(layout.digit_size*8 >= layout.bits_per_digit);
     mpn_export(digits, NULL, layout.digits_order, layout.digit_size,
                layout.digit_endianness,
