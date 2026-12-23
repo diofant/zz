@@ -70,7 +70,13 @@ static const mp_limb_t  endian_test = (CNST_LIMB(1) << (GMP_LIMB_BITS-7)) - 1;
         }                                   \
     } while (0)
 
-#define BSWAP_LIMB(dst, src)                   \
+#if defined (__GNUC__) && ! defined (NO_ASM) && defined (__amd64__)
+#  define BSWAP_LIMB(dst, src)                      \
+  do {                                              \
+    __asm__ ("bswap %q0" : "=r" (dst) : "0" (src)); \
+  } while (0)
+#  else
+#  define BSWAP_LIMB(dst, src)                 \
     do {                                       \
         (dst) =	(((src) << 56)                 \
                  + (((src) & 0xFF00) << 40)    \
@@ -81,6 +87,7 @@ static const mp_limb_t  endian_test = (CNST_LIMB(1) << (GMP_LIMB_BITS-7)) - 1;
                  + (((src) >> 40) & 0xFF00)    \
                  + ((src) >> 56));             \
     } while (0)
+#endif
 
 #define BSWAP_LIMB_FETCH(limb, src)  BSWAP_LIMB (limb, *(src))
 
