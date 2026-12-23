@@ -1100,42 +1100,6 @@ zz_get_layout(void)
     return &native_layout;
 }
 
-zz_err
-zz_import(size_t len, const void *digits, zz_layout layout, zz_t *u)
-{
-    size_t size = (len*layout.bits_per_digit
-                   + (ZZ_DIGIT_T_BITS - 1))/ZZ_DIGIT_T_BITS;
-
-    if (len > SIZE_MAX / layout.bits_per_digit || size > INT_MAX) {
-        return ZZ_BUF; /* LCOV_EXCL_LINE */
-    }
-    if (zz_resize((zz_size_t)size, u)) {
-        return ZZ_MEM; /* LCOV_EXCL_LINE */
-    }
-    assert(layout.digit_size*8 >= layout.bits_per_digit);
-    mpn_import(u->digits, (mp_size_t *)&u->size, len, layout.digits_order,
-               layout.digit_size, layout.digit_endianness,
-               (size_t)(layout.digit_size*8 - layout.bits_per_digit),
-               digits);
-    return ZZ_OK;
-}
-
-zz_err
-zz_export(const zz_t *u, zz_layout layout, size_t len, void *digits)
-{
-    if (len < (zz_bitlen(u) + layout.bits_per_digit
-               - 1)/layout.bits_per_digit || u->size > INT_MAX)
-    {
-        return ZZ_BUF;
-    }
-    assert(layout.digit_size*8 >= layout.bits_per_digit);
-    mpn_export(digits, NULL, layout.digits_order, layout.digit_size,
-               layout.digit_endianness,
-               (size_t)(layout.digit_size*8 - layout.bits_per_digit),
-               u->digits, u->size);
-    return ZZ_OK;
-}
-
 static zz_err
 zz_addsub(const zz_t *u, const zz_t *v, bool subtract, zz_t *w)
 {

@@ -123,7 +123,6 @@ workspace allocation.
 * Logical Functions::
 * Number Theoretic Functions::
 * Combinatorics::
-* Import and Export::
 * Miscellaneous Functions::
 @end menu
 
@@ -387,7 +386,7 @@ positive or zero, if either @var{u} or @var{v} are zero.
 Return @code{ZZ_MEM} or @code{ZZ_BUF} on failure.
 @end deftypefun
 
-@node Combinatorics, Import and Export, Number Theoretic Functions, Functions
+@node Combinatorics, Miscellaneous Functions, Number Theoretic Functions, Functions
 @section Combinatorics
 
 @deftypefun zz_err zz_fac (uint64_t @var{u}, zz_t *@var{v})
@@ -405,10 +404,9 @@ over @var{k}}.
 Return @code{ZZ_MEM} or @code{ZZ_BUF} on failure.
 @end deftypefun
 
-@node Import and Export, Miscellaneous Functions, Combinatorics, Functions
-@section Import and Export
-@cindex Import and export of integers
-@cindex Import and export
+@node Miscellaneous Functions, References, Combinatorics, Functions
+@section Miscellaneous
+@cindex Miscellaneous functions
 
 The layout of big integer representation as an array of digits can be specified
 by the type @code{zz_layout} with following fields:
@@ -425,21 +423,6 @@ by the type @code{zz_layout} with following fields:
 @deftypefun const zz_layout * zz_get_layout (void)
 Get native layout for the library.
 @end deftypefun
-
-@deftypefun zz_err zz_import (size_t @var{len}, const void *@var{data}, zz_layout @var{layout}, zz_t *@var{u})
-Set magnitude of @var{u} from @var{data} array of size @var{len} in the
-specified @var{layout}.
-Return @code{ZZ_MEM} or @code{ZZ_BUF} on failure.
-@end deftypefun
-
-@deftypefun zz_err zz_export (const zz_t *@var{u}, zz_layout @var{layout}, size_t @var{len}, void *@var{data})
-Export magnitude of @var{u} as pre-allocated @var{data} array of size @var{len}
-in the specified @var{layout}.  Return @code{ZZ_BUF} on failure.
-@end deftypefun
-
-@node Miscellaneous Functions, References, Import and Export, Functions
-@section Miscellaneous
-@cindex Miscellaneous functions
 
 @deftypefun zz_err zz_sizeinbase (const zz_t *@var{u}, int @var{base}, size_t *@var{size})
 Return the @var{size} of @var{u} magnitude, measured in number of digits in the

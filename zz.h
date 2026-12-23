@@ -320,9 +320,6 @@ typedef struct {
 
 const zz_layout * zz_get_layout(void);
 
-zz_err zz_import(size_t len, const void *data, zz_layout layout, zz_t *u);
-zz_err zz_export(const zz_t *u, zz_layout layout, size_t len, void *data);
-
 zz_err zz_sizeinbase(const zz_t *u, int base, size_t *size);
 zz_bitcnt_t zz_bitlen(const zz_t *u);
 zz_bitcnt_t zz_lsbpos(const zz_t *u);
