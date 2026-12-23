@@ -123,6 +123,7 @@ AC_CHECK_HEADERS([assert.h ctype.h float.h inttypes.h math.h setjmp.h
                   stdlib.h string.h stdbool.h stddef.h stdint.h])
 AC_CHECK_HEADERS([sys/resource.h])
 AC_CHECK_HEADERS([valgrind/valgrind.h])
+AC_HEADER_ASSERT
 
 # Checks for typedefs, structures, and compiler characteristics.
 AC_C_CONST

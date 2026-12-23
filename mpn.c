@@ -10,6 +10,8 @@
     <https://www.gnu.org/licenses/>.
 */
 
+#include "config.h"
+
 #include <assert.h>
 
 #if defined(__MINGW32__) && defined(__GNUC__)
@@ -41,23 +43,11 @@ static const mp_limb_t  endian_test = (CNST_LIMB(1) << (GMP_LIMB_BITS-7)) - 1;
 #define HOST_ENDIAN     (* (signed char *) &endian_test)
 #endif
 
-#define ASSERT(expr) do { assert(expr); } while(0)
-#define ASSERT_ALWAYS ASSERT
-#define ASSERT_ALWAYS_LIMB(limb)                    \
-    do {                                            \
-        mp_limb_t  __nail = (limb) & GMP_NAIL_MASK; \
-        ASSERT_ALWAYS (__nail == 0);                \
-    } while (0)
-#define ASSERT_LIMB ASSERT_ALWAYS_LIMB
-#define ASSERT_ALWAYS_MPN(ptr, size)               \
+#define ASSERT assert
+#define ASSERT_LIMB(limb)                          \
     do {                                           \
-        /* let whole loop go dead when no nails */ \
-        if (GMP_NAIL_BITS != 0) {                  \
-            mp_size_t  __i;                        \
-            for (__i = 0; __i < (size); __i++) {   \
-                ASSERT_ALWAYS_LIMB ((ptr)[__i]);   \
-            }                                      \
-        } \
+        mp_limb_t __nail = (limb) & GMP_NAIL_MASK; \
+        ASSERT (__nail == 0);                      \
     } while (0)
 
 #define BITS_TO_LIMBS(n)  (((n) + (GMP_NUMB_BITS - 1)) / GMP_NUMB_BITS)
