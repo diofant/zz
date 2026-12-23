@@ -976,13 +976,13 @@ zz_set_bytes(const unsigned char *buf, size_t len, bool is_signed, zz_t *u)
         zz_digit_t csign = SIGN_EXT(((zz_digit_t *)buf)[len - 1]);
 
         len = (size_t)n;
-        assert(u->alloc > 0);
+        assert(GETALLOC(u) > 0);
         while (n > 0 && u->digits[n - 1] == csign) {
             n--;
         }
         u->size = n;
         if (csign != 0) {
-            u->negative = true;
+            SETNEG(true, u);
             if (u->size) {
                 if (mpn_neg(u->digits, u->digits, u->size)) {
                     return ZZ_OK;
