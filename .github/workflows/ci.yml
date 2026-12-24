@@ -15,6 +15,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   tests:
+    timeout-minutes: 50
     strategy:
       matrix:
         os: [ubuntu-26.04, ubuntu-26.04-arm, macos-26]
